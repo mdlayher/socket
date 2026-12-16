@@ -565,20 +565,11 @@ func (c *Conn) GetsockoptString(level, opt int) (string, error) {
 //
 // The caller is responsible for ensuring that arg points to memory of the
 // size and layout expected by the kernel for req.
+//
+// On illumos and Solaris, Ioctl always returns an error wrapping
+// unix.ENOTSUP.
 func (c *Conn) Ioctl(req uint, arg unsafe.Pointer) error {
-	return c.control("ioctl", func(fd int) error {
-		_, _, errno := unix.Syscall(
-			unix.SYS_IOCTL,
-			uintptr(fd),
-			uintptr(req),
-			uintptr(arg),
-		)
-		if errno != 0 {
-			return errno
-		}
-
-		return nil
-	})
+	return c.control("ioctl", func(fd int) error { return ioctl(fd, req, arg) })
 }
 
 // Listen wraps listen(2).
