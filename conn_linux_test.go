@@ -148,7 +148,7 @@ func TestLinuxDialVsockNoListener(t *testing.T) {
 	defer c.Close()
 
 	// Given a (hopefully) non-existent listener on localhost, expect
-	// ECONNRESET.
+	// ECONNRESET. This needs the vsock_loopback module.
 	_, err = c.Connect(context.Background(), &unix.SockaddrVM{
 		CID:  unix.VMADDR_CID_LOCAL,
 		Port: math.MaxUint32,
@@ -156,6 +156,13 @@ func TestLinuxDialVsockNoListener(t *testing.T) {
 	if err == nil {
 		// See https://github.com/mdlayher/socket/issues/4.
 		t.Skipf("skipping, expected error but vsock successfully connected to local service")
+	}
+
+	if errors.Is(err, unix.ENETUNREACH) {
+		// The vsock_loopback module is not loaded, so connect fails
+		// immediately and never reaches the deferred SO_ERROR path this test
+		// exercises.
+		t.Skip("skipping, vsock_loopback module is not loaded")
 	}
 
 	want := os.NewSyscallError("connect", unix.ECONNRESET)
