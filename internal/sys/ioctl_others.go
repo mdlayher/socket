@@ -1,6 +1,6 @@
 //go:build !solaris
 
-package socket
+package sys
 
 import (
 	"unsafe"
@@ -8,9 +8,9 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// ioctl calls ioctl(2) directly, because golang.org/x/sys/unix has no
+// Ioctl calls ioctl(2) directly, because golang.org/x/sys/unix has no
 // wrapper which takes an arbitrary pointer argument.
-func ioctl(fd int, req uint, arg unsafe.Pointer) error {
+func Ioctl(fd int, req uint, arg unsafe.Pointer) error {
 	_, _, errno := unix.Syscall(
 		unix.SYS_IOCTL,
 		uintptr(fd),

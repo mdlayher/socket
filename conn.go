@@ -11,6 +11,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/mdlayher/socket/internal/sys"
 	"golang.org/x/sys/unix"
 )
 
@@ -569,7 +570,7 @@ func (c *Conn) GetsockoptString(level, opt int) (string, error) {
 // On illumos and Solaris, Ioctl always returns an error wrapping
 // unix.ENOTSUP.
 func (c *Conn) Ioctl(req uint, arg unsafe.Pointer) error {
-	return c.control("ioctl", func(fd int) error { return ioctl(fd, req, arg) })
+	return c.control("ioctl", func(fd int) error { return sys.Ioctl(fd, req, arg) })
 }
 
 // Listen wraps listen(2).
