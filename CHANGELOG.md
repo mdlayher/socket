@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Unreleased
+
+- [Bug Fix]: package socket builds on illumos and Solaris again. v0.8.0 used
+  `unix.SYS_IOCTL` in `Conn.Ioctl`, which `x/sys/unix` does not define there.
+  On those systems `Conn.Ioctl` now returns an error wrapping `unix.ENOTSUP`.
+
 ## v0.8.0
 
 - [New API]: add `Conn.ReadFunc` and `Conn.WriteFunc` to execute an arbitrary
